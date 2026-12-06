@@ -73,7 +73,7 @@ Properties folder
 **Files inside Project1:**
 
     ◉ Project1.csproj: This is the C# project file that defines project properties and dependencies.
-
+    .sln files:
     ◉ WeatherForecast.cs: This is a sample file I added to test the API. It’s just returning some basic weather forecast data.
 https://localhost:44465/weatherforecast  get api
  {
@@ -106,33 +106,72 @@ https://localhost:44465/weatherforecast  get api
 
 ◉ Node.js (for the frontend part; grab it here - https://nodejs.org/en)
 
+◉ SQL Server / SQL Server LocalDB (the `PieShopDbContext` uses SQL Server. LocalDB ships with Visual Studio, or you can install "SQL Server Express LocalDB" separately. Check it's installed with `sqllocaldb info`)
+
 ◉ Visual Studio or Visual Studio Code (up to you)
 
 # Steps to make this work:
 
 1. Clone the repository: 
 
-        git clone https://github.com/your-username/Todo-App.git
+        git clone https://github.com/microsoftdotnetdevelopment/Todoapp.git
 
 2. Go to the project Folder:
 
-        cd Todo-App
+        cd Todoapp
 
-3. Install frontend requirements(inside clientapp):
+3. Install frontend requirements(inside ClientApp):
 
-        cd clientapp
+        cd Project1/ClientApp
         npm install
 
-4. Run the backend part:
+4. Configure the database connection:
 
+    The connection string lives in `Project1/appsettings.json` under `ConnectionStrings:BethanysPieShopDbContextConnection`. The default is set up for LocalDB:
+
+        "BethanysPieShopDbContextConnection": "Server=(localdb)\\mssqllocaldb;Database=BethanysPieShop;Trusted_Connection=True;Encrypt=false"
+
+    If you're using a different SQL Server instance (e.g. SQL Express, Docker, Azure SQL), update this value accordingly.
+
+5. Restore the EF Core tools (needed for migrations) and create the database:
+
+        cd Project1
+        dotnet tool restore
+        dotnet ef database update --context PieShopDbContext
+
+    If you see an error like *"Run 'dotnet tool restore' to make the 'dotnet-ef' command available"*, make sure step 5's `dotnet tool restore` has been run from the `Project1` folder (where `.config/dotnet-tools.json` lives).
+
+6. Trust the local HTTPS development certificate (only needed once per machine):
+
+        dotnet dev-certs https --trust
+
+    Accept the Windows prompt that appears.
+
+7. Run the backend part:
+
+        cd Project1
         dotnet run
 
-5. Now, run the frontend part:
+8. Now, run the frontend part (in a separate terminal):
 
+        cd Project1/ClientApp
         ng serve
 
 You have reached the end, Open through your browser and check it out!
 
+By default the backend serves on `https://localhost:7054` and `http://localhost:5100`, and the Angular dev server on `https://localhost:44465`.
+
+# Troubleshooting 🛠️
+
+◉ **"Specify a project or solution file"**: Make sure you run `dotnet run`/`dotnet build` from inside the `Project1` folder (where `Project1.csproj` lives), not the repository root.
+
+◉ **SQL error 4060 ("Cannot open database...")**: The database referenced in the connection string doesn't exist yet. Run `dotnet ef database update --context PieShopDbContext` from the `Project1` folder to create it.
+
+◉ **SQL error 4902 / "Cannot find the object ... because it does not exist"** while applying migrations: This usually means the `Migrations` folder is out of sync with the actual database. Delete the `Project1/Migrations` folder and regenerate it with `dotnet ef migrations add Initial --context PieShopDbContext`, then run `dotnet ef database update --context PieShopDbContext` again.
+
+◉ **"dotnet-ef" command not found**: Run `dotnet tool restore` from the `Project1` folder first.
+
+◉ **"No SPA development server running at https://localhost:44465 found"**: This is just a warning shown by the backend when the Angular dev server (`ng serve`) isn't running yet. Start it separately as described in step 8.
 
 # To run the tests i have written:
 

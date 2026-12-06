@@ -12,7 +12,7 @@ using Project1.Models;
 namespace Project1.Migrations
 {
     [DbContext(typeof(PieShopDbContext))]
-    [Migration("20241106162429_Initial")]
+    [Migration("20261201184007_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
